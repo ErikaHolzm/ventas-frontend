@@ -4,13 +4,31 @@
     <!-- Categorías arriba -->
     <CategoryList @category-selected="setCategory" />
     
-    <!-- Header -->
+    <!-- Header con rol, perfil y logout -->
     <header class="titulo">
-      <h1>Sistema de Ventas</h1>
-      <p>Bienvenida al panel de ventas del restaurante</p>
+
+      <div class="left">
+        <h1>Sistema de Ventas</h1>
+        <p>Bienvenida al panel de ventas del restaurante</p>
+      </div>
+
+      <div class="right">
+        <span class="user-role">
+          {{ userRole === 'admin' ? 'Administrador' : 'Empleado' }}
+        </span>
+
+        <button class="perfil-btn" @click="goToProfile">
+          Ver Perfil
+        </button>
+
+        <button class="logout-btn" @click="logout">
+          Cerrar sesión
+        </button>
+      </div>
+
     </header>
 
-    <!-- Layout de POS: productos izquierda / carrito derecha -->
+    <!-- Layout de POS -->
     <div class="main-content">
 
       <!-- Productos -->
@@ -32,7 +50,7 @@
       </aside>
 
     </div>
-    
+
   </main>
 </template>
 
@@ -59,14 +77,27 @@ export default {
     };
   },
 
+  computed: {
+    userRole() {
+      return localStorage.getItem("role") || "invitado";
+    }
+  },
+
   methods: {
+    goToProfile() {
+      this.$router.push("/perfil");
+    },
+
+    logout() {
+      localStorage.removeItem("role");
+      this.$router.push("/login");
+    },
+
     setCategory(cat) {
       this.selectedCategory = cat;
     },
 
     onAddToCart(product) {
-      console.log("Me avisó ProductGrid que agregue:", product);
-
       const existing = this.cart.find(item => item.id === product.id);
 
       if (existing) {
@@ -125,6 +156,51 @@ export default {
 </script>
 
 <style scoped>
+/* ------------------ HEADER ------------------ */
+.titulo {
+  padding: 10px 20px;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-role {
+  font-weight: bold;
+  color: #b91c1c;
+}
+
+.perfil-btn,
+.logout-btn {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.perfil-btn {
+  background: #e5e7eb;
+}
+
+.logout-btn {
+  background: #b91c1c;
+  color: white;
+}
+
+.logout-btn:hover {
+  background: #991b1b;
+}
+
+/* ------------------ DISEÑO EXISTENTE ------------------ */
+
 .inicio {
   height: 100vh;
   width: 100vw;
@@ -134,16 +210,10 @@ export default {
   overflow: hidden;
 }
 
-.titulo {
-  padding: 10px 20px;
-  background: #fff;
-  border-bottom: 1px solid #ddd;
-}
-
 .main-content {
   flex: 1;
   display: flex;
-  flex-direction: row; 
+  flex-direction: row;
   width: 100%;
   height: 100%;
 }
@@ -157,23 +227,22 @@ export default {
 
 .cart-area {
   flex: 1;
-  padding: 20px;
   background: #ffffff;
   border-left: 2px solid #ddd;
-  box-sizing: border-box;
   overflow-y: auto;
 }
 
+/* Responsividad */
 
 @media (max-width: 900px) {
   .inicio {
-    height: auto;            
+    height: auto;
     min-height: 100vh;
-    overflow: auto;          
+    overflow: auto;
   }
 
   .main-content {
-    flex-direction: column;  
+    flex-direction: column;
     height: auto;
   }
 
@@ -186,10 +255,9 @@ export default {
 
   .cart-area {
     border-left: none;
-    border-top: 1px solid #ddd;  
+    border-top: 1px solid #ddd;
   }
 }
-
 
 @media (max-width: 600px) {
   .titulo {
@@ -201,11 +269,11 @@ export default {
     padding: 12px;
   }
 }
+
 @media (max-width: 1024px) {
   .inicio {
-    height: auto;     
-    overflow: visible;  
+    height: auto;
+    overflow: visible;
   }
 }
-
 </style>
