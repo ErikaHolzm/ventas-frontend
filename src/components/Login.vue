@@ -4,44 +4,66 @@
       <h1 class="login-title">Iniciar Sesión</h1>
       <p class="login-subtitle">Accede al sistema de ventas</p>
 
-      <form @submit.prevent="handleLogin" class="login-form">
+      <form @submit.prevent="isRegister ? handleRegister() : handleLogin()" class="login-form">
 
-        <div class="form-group">
-          <label for="email">Usuario o Email</label>
-          <input
-            id="email"
-            v-model="email"
-            type="text"
-            placeholder="ej: empleado1"
-            required
-          />
-        </div>
+  <!-- Nombre SOLO si está en modo registro -->
+  <div class="form-group" v-if="isRegister">
+    <label for="nombre">Nombre</label>
+    <input
+      id="nombre"
+      v-model="nombre"
+      type="text"
+      placeholder="Tu nombre"
+      required
+    />
+  </div>
 
-        <div class="form-group">
-          <label for="password">Contraseña</label>
-          <input
-            id="password"
-            v-model="password"
-            type="password"
-            placeholder="••••••••"
-            required
-          />
-        </div>
+  <div class="form-group">
+    <label for="email">Email</label>
+    <input
+      id="email"
+      v-model="email"
+      type="text"
+      placeholder="ej: empleado1"
+      required
+    />
+  </div>
 
-        <button class="btn-login" type="submit">
-          Entrar
-        </button>
+  <div class="form-group">
+    <label for="password">Contraseña</label>
+    <input
+      id="password"
+      v-model="password"
+      type="password"
+      placeholder="••••••••"
+      required
+    />
+  </div>
 
-        <p class="login-error" v-if="errorMessage">{{ errorMessage }}</p>
+  <!-- BOTÓN PRINCIPAL -->
+  <button class="btn-login" type="submit">
+    {{ isRegister ? "Crear Cuenta" : "Entrar" }}
+  </button>
 
-      </form>
+  <!-- ERROR -->
+  <p class="login-error" v-if="errorMessage">{{ errorMessage }}</p>
+
+  <!-- BOTÓN CAMBIO LOGIN/REGISTRO -->
+  <p
+    style="margin-top: 12px; cursor: pointer; color: #b91c1c; font-weight:600;"
+    @click="toggleForm"
+  >
+    {{ isRegister ? "¿Ya tienes cuenta? Inicia sesión" : "¿No tienes cuenta? Regístrate" }}
+  </p>
+
+</form>
+
     </div>
   </div>
 </template>
 
 <script>
-// 👉 Cuando conectes backend, descomentar:
-// import axios from "axios";
+import axios from "axios";
 
 export default {
   name: "Login",
@@ -50,49 +72,62 @@ export default {
     return {
       email: "",
       password: "",
-      errorMessage: ""
+      nombre: "",
+      errorMessage: "",
+      isRegister: false
     };
   },
 
   methods: {
+
+    toggleForm() {
+      this.isRegister = !this.isRegister;
+      this.errorMessage = "";
+    },
+
     async handleLogin() {
       this.errorMessage = "";
 
-      // ---------------------------
-      // Ejemplo de envío a backend:
-      // ---------------------------
-      //
-      // try {
-      //   const res = await axios.post("http://TU_BACKEND_URL/login", {
-      //     email: this.email,
-      //     password: this.password
-      //   });
-      //
-      //   // guardar token o rol:
-      //   localStorage.setItem("token", res.data.token);
-      //   localStorage.setItem("role", res.data.role);
-      //
-      //   this.$router.push("/inicio");
-      //
-      // } catch (error) {
-      //   this.errorMessage = "Credenciales incorrectas";
-      // }
-      // ---------------------------
+      try {
+        const res = await axios.post("http://localhost:3000/api/usuarios/login", {
+          email: this.email,
+          contrasena: this.password
+        });
 
-      // 👇 Por ahora: login simulado
-      if (this.email === "admin" && this.password === "1234") {
-        localStorage.setItem("role", "admin");
+        localStorage.setItem("token", res.data.token);
+        localStorage.setItem("user", JSON.stringify(res.data.usuario));
+        localStorage.setItem("rol", res.data.usuario.rol);
+
         this.$router.push("/inicio");
-      } else if (this.email === "empleado" && this.password === "1234") {
-        localStorage.setItem("role", "empleado");
-        this.$router.push("/inicio");
-      } else {
-        this.errorMessage = "Usuario o contraseña incorrectos";
+
+      } catch (error) {
+        this.errorMessage = error.response?.data?.mensaje || "Error en login";
+      }
+    },
+
+    async handleRegister() {
+      this.errorMessage = "";
+
+      try {
+        await axios.post("http://localhost:3000/api/usuarios", {
+          nombre: this.nombre,
+          email: this.email,
+          contrasena: this.password
+        });
+
+        alert("Usuario creado correctamente");
+
+        this.isRegister = false;
+        this.password = "";
+
+      } catch (error) {
+        this.errorMessage = error.response?.data?.mensaje || "Error al registrarse";
       }
     }
   }
 };
 </script>
+
 
 <style scoped>
 /* Contenedor general */
