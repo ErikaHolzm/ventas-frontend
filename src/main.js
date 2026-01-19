@@ -4,39 +4,61 @@ import "./styles.css";
 
 import { createRouter, createWebHistory } from "vue-router";
 
-// Vistas
+import Productos from "./components/Productos.vue";
+import Usuarios from "./components/Usuarios.vue";
+import AdminPanel from "./components/AdminPanel.vue";
 import Login from "./components/Login.vue";
 import Inicio from "./components/Inicio.vue";
+import Reportes from "./components/Reportes.vue";  
 
 // Rutas
 const routes = [
   { path: "/", redirect: "/login" },
   { path: "/login", component: Login },
-  { path: "/inicio", component: Inicio }
+  { path: "/inicio", component: Inicio },
+  { path: "/admin", component: AdminPanel },
+  { path: "/usuarios", component: Usuarios },
+  { path: "/productos", component: Productos },
+  { path: "/reportes", component: Reportes }  
 ];
 
-// Router
 const router = createRouter({
   history: createWebHistory(),
   routes
 });
 
-// 🔐 PROTECCIÓN DE RUTAS
+// PROTECCIÓN DE RUTAS
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem("token");
-  const rol = localStorage.getItem("rol"); // 👈 OJO: "rol", no "role"
+  const rol = localStorage.getItem("rol");
 
   const rolesPermitidosInicio = ["admin", "empleado", "cajero"];
 
   // Proteger /inicio
   if (to.path === "/inicio") {
-    if (!token) {
-      return next("/login");
-    }
+    if (!token) return next("/login");
+    if (!rolesPermitidosInicio.includes(rol)) return next("/login");
+  }
 
-    if (!rolesPermitidosInicio.includes(rol)) {
-      return next("/login");
-    }
+  // Proteger rutas admin
+  if (to.path === "/admin") {
+    if (!token) return next("/login");
+    if (rol !== "admin") return next("/inicio");
+  }
+
+  if (to.path === "/usuarios") {
+    if (!token) return next("/login");
+    if (rol !== "admin") return next("/inicio");
+  }
+
+  if (to.path === "/productos") {
+    if (!token) return next("/login");
+    if (rol !== "admin") return next("/inicio");
+  }
+
+  if (to.path === "/reportes") {  
+    if (!token) return next("/login");
+    if (rol !== "admin") return next("/inicio");
   }
 
   // Si ya está logueada, no volver a login
@@ -48,7 +70,4 @@ router.beforeEach((to, from, next) => {
 });
 
 // Montar app
-createApp(App)
-  .use(router)
-  .mount("#app");
-
+createApp(App).use(router).mount("#app");

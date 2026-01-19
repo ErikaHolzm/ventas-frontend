@@ -2,16 +2,20 @@
   <section class="product-grid" aria-label="Lista de productos">
     <h2 class="category-title">{{ currentCategory }}</h2>
 
-    <div class="products">
-      <article 
-        v-for="product in filteredProducts" 
-        :key="product.id" 
-        class="product-card"
-      >
-        <img 
-          :src="product.image" 
-          :alt="`Imagen de ${product.name}`" 
+    <p v-if="loading" class="info">Cargando productos...</p>
+    <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
+
+    <p v-if="!loading && !errorMessage && products.length === 0" class="info">
+      No hay productos en esta categoría.
+    </p>
+
+    <div v-if="!loading && !errorMessage && products.length" class="products">
+      <article v-for="product in products" :key="product.id" class="product-card">
+        <img
+          :src="getImage(product)"
+          :alt="`Imagen de ${product.name}`"
           class="product-image"
+          @error="onImgError"
         />
 
         <div class="product-body">
@@ -20,10 +24,7 @@
           <div class="product-footer">
             <span class="product-price">${{ product.price }}</span>
 
-            <button
-              class="product-add"
-              @click="handleAdd(product)"
-            >
+            <button class="product-add" @click="handleAdd(product)">
               +
             </button>
           </div>
@@ -34,71 +35,158 @@
 </template>
 
 <script>
-// 👉 Cuando quieras usar backend, SOLO descomentá esto:
-// import axios from "axios";
+import axios from "axios";
 
 export default {
   name: "ProductGrid",
   props: {
-    currentCategory: String
+    currentCategory: { type: String, default: "" }
   },
   emits: ["add-to-cart"],
 
-  computed: {
-    filteredProducts() {
+  data() {
+    return {
+      products: [],
+      categorias: [],
+      loading: false,
+      errorMessage: ""
+    };
+  },
 
-      // ---------------------------------------------------------
-      // 🔹 AHORA: productos locales (demo)
-      // 🔹 DESPUÉS: estos podrían venir de tu backend con Axios
-      // ---------------------------------------------------------
+  async mounted() {
+    // 1) traer categorías (una vez)
+    await this.cargarCategorias();
 
-      // Ejemplo de cómo sería con Axios:
-      // --------------------------------
-      // try {
-      //   const response = await axios.get("http://TU_BACKEND_URL/api/products");
-      //   return response.data;
-      // } catch (error) {
-      //   console.error("Error al traer productos", error);
-      // }
-      // --------------------------------
-      // 👉 Por ahora usamos productos locales
+    // 2) traer productos de la categoría actual
+    await this.cargarProductosPorCategoria();
+  },
 
-      const allProducts = [
-        { id: 1, category: "Hamburguesas", name: "Big Burger", price: 190, image: "BIGBURGER.jpg" },
-        { id: 2, category: "Hamburguesas", name: "Cheese Burger", price: 150, image: "CHEESE.jpg" },
-        { id: 3, category: "Bebidas",     name: "Coca Cola",     price: 90,  image: "COCA.webp" },
-        { id: 4, category: "Bebidas",     name: "Sprite",     price: 90,  image: "SPRITE.png" },
-        { id: 5, category: "Acompañamientos",     name: "Aros de cebolla",     price: 90,  image: "AROS.jpg" },
-        { id: 6, category: "Acompañamientos",     name: "Papas con cheddar",     price: 90,  image: "CHEDDAR.avif" },
-        { id: 7, category: "Postres",     name: "Sundae",     price: 90,  image: "SUNDAE.jpg" },
-        { id: 8, category: "Pollo",       name: "Chicken Box",   price: 220, image: "chickenbox.webp" },
-      ];
-
-      return allProducts.filter(
-        p => p.category === this.currentCategory
-      );
+  watch: {
+    currentCategory() {
+      this.cargarProductosPorCategoria();
     }
   },
 
   methods: {
+    // ✅ normalizador para comparar nombres sin problemas (mayúsculas/espacios)
+    normalizar(txt) {
+      return (txt || "")
+        .toString()
+        .trim()
+        .toLowerCase();
+    },
+
+    async cargarCategorias() {
+      this.errorMessage = "";
+
+      try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          this.errorMessage = "No hay token. Iniciá sesión de nuevo.";
+          return;
+        }
+
+        const res = await axios.get("http://localhost:3000/api/categorias", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+
+        this.categorias = Array.isArray(res.data) ? res.data : [];
+
+       
+        console.log("CATEGORIAS (backend):", this.categorias);
+      } catch (error) {
+        console.log("ERROR CATEGORIAS:", error);
+        console.log("RESPUESTA CATEGORIAS:", error.response);
+
+        this.errorMessage =
+          error.response?.data?.mensaje ||
+          `Error cargando categorías (${error.response?.status || "sin status"})`;
+      }
+    },
+
+    obtenerCategoriaIdPorNombre(nombreCategoria) {
+  const normalizar = (txt) =>
+    String(txt || "").trim().toLowerCase();
+
+  const buscada = normalizar(nombreCategoria);
+
+  const cat = this.categorias.find(c => normalizar(c.nombre) === buscada);
+  return cat ? cat.id : null;
+},
+
+
+    async cargarProductosPorCategoria() {
+      this.loading = true;
+      this.errorMessage = "";
+      this.products = [];
+
+      try {
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          this.errorMessage = "No hay token. Iniciá sesión de nuevo.";
+          return;
+        }
+
+        // si todavía no cargaron categorías, reintentar una vez
+        if (!this.categorias.length) {
+          await this.cargarCategorias();
+        }
+
+        const categoriaId = this.obtenerCategoriaIdPorNombre(this.currentCategory);
+
+        if (!categoriaId) {
+          
+          this.errorMessage = `La categoría "${this.currentCategory}" no existe en la base de datos.`;
+          return;
+        }
+
+        
+        const res = await axios.get(
+          `http://localhost:3000/api/productos/categoria/${categoriaId}`
+,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        const data = Array.isArray(res.data) ? res.data : [];
+
+        
+        console.log("PRODUCTOS (backend):", data);
+
+        // backend devuelve: [{ id, nombre, precio }]
+        this.products = data.map((p) => ({
+          id: p.id,
+          category: this.currentCategory,
+          name: p.nombre,
+          price: Number(p.precio),
+          image:  p.imagen_url || ""
+        }));
+      } catch (error) {
+        console.log("ERROR PRODUCTOS:", error);
+        console.log("RESPUESTA PRODUCTOS:", error.response);
+
+        this.errorMessage =
+          error.response?.data?.mensaje ||
+          `Error cargando productos (${error.response?.status || "sin status"})`;
+      } finally {
+        this.loading = false;
+      }
+    },
+
     handleAdd(product) {
       this.$emit("add-to-cart", product);
-    }
-  },
+    },
 
-  // ------------------------------------------------------------------
-  // EJEMPLO: si querés traer productos automáticamente al cargar:
-  // ------------------------------------------------------------------
-  // async mounted() {
-  //   try {
-  //     const res = await axios.get("http://TU_BACKEND_URL/api/products");
-  //     console.log("Productos desde backend:", res.data);
-  //     // Luego los podrías guardar en data() en vez del array fijo
-  //   } catch (err) {
-  //     console.error("Backend no disponible:", err);
-  //   }
-  // }
-  // ------------------------------------------------------------------
+    // ✅ imágenes opcionales: si no existe, muestra placeholder
+    getImage(product) {
+      return product.image || "https://via.placeholder.com/600x400?text=Producto";
+    },
+
+    onImgError(e) {
+      e.target.src = "https://via.placeholder.com/600x400?text=Producto";
+    }
+  }
 };
 </script>
 
@@ -114,6 +202,17 @@ export default {
   color: #111827;
 }
 
+.info {
+  color: #374151;
+  font-weight: 600;
+  margin: 10px 0;
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 800;
+  margin: 10px 0;
+}
 
 .products {
   display: grid;
@@ -145,7 +244,6 @@ export default {
   object-fit: cover;
 }
 
-
 .product-body {
   padding: 10px 12px 12px;
   display: flex;
@@ -159,7 +257,6 @@ export default {
   color: #111827;
   margin: 0;
 }
-
 
 .product-footer {
   margin-top: 4px;
@@ -196,10 +293,9 @@ export default {
   box-shadow: 0 8px 18px rgba(185, 28, 28, 0.4);
 }
 
-
 @media (max-width: 900px) {
   .products {
-    grid-template-columns: repeat(2, minmax(0, 1fr)); 
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -209,7 +305,7 @@ export default {
   }
 
   .products {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
   }
 }
 </style>

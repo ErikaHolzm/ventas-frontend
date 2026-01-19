@@ -14,11 +14,26 @@
 
       <div class="right">
         <span class="user-role">
-          {{ userRole === 'admin' ? 'Administrador' : 'Empleado' }}
+          {{ userRole === 'admin'
+            ? 'Administrador'
+            : userRole === 'cajero'
+            ? 'Cajero'
+            : userRole === 'empleado'
+            ? 'Empleado'
+            : 'Invitado'
+          }}
+
         </span>
 
         <button class="perfil-btn" @click="goToProfile">
           Ver Perfil
+        </button>
+        <button
+          v-if="userRole === 'admin'"
+          class="perfil-btn"
+          @click="goToAdmin"
+          >
+          Panel Admin
         </button>
 
         <button class="logout-btn" @click="logout">
@@ -79,7 +94,7 @@ export default {
 
   computed: {
     userRole() {
-      return localStorage.getItem("role") || "invitado";
+      return localStorage.getItem("rol") || "invitado";
     }
   },
 
@@ -88,9 +103,15 @@ export default {
       this.$router.push("/perfil");
     },
 
+    goToAdmin() {
+      this.$router.push("/admin");
+    },
+
     logout() {
-      localStorage.removeItem("role");
-      this.$router.push("/login");
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        localStorage.removeItem("rol");
+        this.$router.push("/login");
     },
 
     setCategory(cat) {
