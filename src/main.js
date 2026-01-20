@@ -10,6 +10,8 @@ import AdminPanel from "./components/AdminPanel.vue";
 import Login from "./components/Login.vue";
 import Inicio from "./components/Inicio.vue";
 import Reportes from "./components/Reportes.vue";  
+import CajeroPanel from "./components/CajeroPanel.vue";
+
 
 // Rutas
 const routes = [
@@ -17,15 +19,18 @@ const routes = [
   { path: "/login", component: Login },
   { path: "/inicio", component: Inicio },
   { path: "/admin", component: AdminPanel },
+  { path: "/cajero", component: CajeroPanel }, 
   { path: "/usuarios", component: Usuarios },
   { path: "/productos", component: Productos },
-  { path: "/reportes", component: Reportes }  
+  { path: "/reportes", component: Reportes }
 ];
+
 
 const router = createRouter({
   history: createWebHistory(),
   routes
-});
+}); 
+
 
 // PROTECCIÓN DE RUTAS
 router.beforeEach((to, from, next) => {
@@ -46,6 +51,13 @@ router.beforeEach((to, from, next) => {
     if (rol !== "admin") return next("/inicio");
   }
 
+  // Proteger ruta cajero
+  if (to.path === "/cajero") {
+    if (!token) return next("/login");
+    if (rol !== "cajero") return next("/inicio");
+}
+
+
   if (to.path === "/usuarios") {
     if (!token) return next("/login");
     if (rol !== "admin") return next("/inicio");
@@ -61,10 +73,13 @@ router.beforeEach((to, from, next) => {
     if (rol !== "admin") return next("/inicio");
   }
 
-  // Si ya está logueada, no volver a login
+  
   if (to.path === "/login" && token) {
-    return next("/inicio");
-  }
+  if (rol === "admin") return next("/admin");
+  if (rol === "cajero") return next("/cajero");
+  return next("/inicio");
+}
+
 
   next();
 });

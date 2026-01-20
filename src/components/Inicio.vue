@@ -1,10 +1,10 @@
 <template>
   <main class="inicio">
     
-    <!-- Categorías arriba -->
+    
     <CategoryList @category-selected="setCategory" />
     
-    <!-- Header con rol, perfil y logout -->
+    
     <header class="titulo">
 
       <div class="left">
@@ -24,6 +24,7 @@
           }}
 
         </span>
+        
 
         <button class="perfil-btn" @click="goToProfile">
           Ver Perfil
@@ -43,10 +44,10 @@
 
     </header>
 
-    <!-- Layout de POS -->
+    
     <div class="main-content">
 
-      <!-- Productos -->
+      
       <section class="product-area">
         <ProductGrid
           :currentCategory="selectedCategory"
@@ -54,7 +55,7 @@
         />
       </section>
 
-      <!-- Carrito -->
+      
       <aside class="cart-area">
         <CartPanel
           :cart="cart"
@@ -70,8 +71,7 @@
 </template>
 
 <script>
-//  Cuando quieras conectar con tu backend usando Axios, descomentá esto:
-// import axios from "axios";
+
 
 import CategoryList from "./POS/CategoryList.vue";
 import ProductGrid from "./POS/ProductGrid.vue";
@@ -100,8 +100,17 @@ export default {
 
   methods: {
     goToProfile() {
-      this.$router.push("/perfil");
-    },
+    const rol = localStorage.getItem("rol");
+
+    if (rol === "admin") {
+      this.$router.push("/admin");
+    } else if (rol === "cajero") {
+      this.$router.push("/cajero");
+    } else {
+      this.$router.push("/inicio");
+    }
+  },
+
 
     goToAdmin() {
       this.$router.push("/admin");

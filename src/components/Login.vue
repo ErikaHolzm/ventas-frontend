@@ -85,7 +85,7 @@ export default {
       this.errorMessage = "";
     },
 
-    async handleLogin() {
+        async handleLogin() {
       this.errorMessage = "";
 
       try {
@@ -98,12 +98,21 @@ export default {
         localStorage.setItem("user", JSON.stringify(res.data.usuario));
         localStorage.setItem("rol", res.data.usuario.rol);
 
-        this.$router.push("/inicio");
+        const rol = res.data.usuario.rol;
+
+        if (rol === "admin") {
+      this.$router.push("/admin");
+        } else if (rol === "cajero") {
+      this.$router.push("/cajero");
+        } else {
+      this.$router.push("/inicio");
+        }
 
       } catch (error) {
-        this.errorMessage = error.response?.data?.mensaje || "Error en login";
+    this.errorMessage = error.response?.data?.mensaje || "Error en login";
       }
     },
+
 
     async handleRegister() {
       this.errorMessage = "";
