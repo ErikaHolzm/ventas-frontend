@@ -24,11 +24,7 @@
           </p>
         </div>
 
-        <!-- 🔜 Acá después agregamos:
-             - Ventas por rango de fechas
-             - Top productos
-             - Cantidad de pedidos del día
-        -->
+        
       </div>
 
       <div class="admin-footer">

@@ -11,6 +11,7 @@ import Login from "./components/Login.vue";
 import Inicio from "./components/Inicio.vue";
 import Reportes from "./components/Reportes.vue";  
 import CajeroPanel from "./components/CajeroPanel.vue";
+import CocinaPanel from "./components/CocinaPanel.vue";
 
 
 // Rutas
@@ -22,7 +23,9 @@ const routes = [
   { path: "/cajero", component: CajeroPanel }, 
   { path: "/usuarios", component: Usuarios },
   { path: "/productos", component: Productos },
-  { path: "/reportes", component: Reportes }
+  { path: "/reportes", component: Reportes },
+  { path: "/cocina", component: CocinaPanel },
+
 ];
 
 
@@ -37,7 +40,7 @@ router.beforeEach((to, from, next) => {
   const token = localStorage.getItem("token");
   const rol = localStorage.getItem("rol");
 
-  const rolesPermitidosInicio = ["admin", "empleado", "cajero"];
+  const rolesPermitidosInicio = ["admin", "empleado", "cajero", "cocina"];
 
   // Proteger /inicio
   if (to.path === "/inicio") {
@@ -77,8 +80,17 @@ router.beforeEach((to, from, next) => {
   if (to.path === "/login" && token) {
   if (rol === "admin") return next("/admin");
   if (rol === "cajero") return next("/cajero");
+  if (rol === "cocina") return next("/cocina");
   return next("/inicio");
 }
+
+
+  // Proteger ruta cocina
+  if (to.path === "/cocina") {
+  if (!token) return next("/login");
+  if (rol !== "cocina" && rol !== "admin") return next("/inicio");
+}
+
 
 
   next();

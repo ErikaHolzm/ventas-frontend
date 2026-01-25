@@ -1,6 +1,5 @@
 <template>
   <main class="panel">
-    
     <header class="top">
       <div class="who">
         <h1 class="title">Panel de Cajero</h1>
@@ -15,30 +14,35 @@
       </div>
     </header>
 
-    
     <section class="grid">
       
       <article class="card">
         <h2 class="cardTitle">Estado del turno</h2>
+
         <div class="row">
           <span class="label">Estado</span>
           <span class="pill ok">Activo</span>
         </div>
+
         <div class="row">
           <span class="label">Fecha</span>
           <span class="value">{{ fechaHoy }}</span>
         </div>
+
         <div class="row">
           <span class="label">Hora</span>
           <span class="value">{{ horaAhora }}</span>
         </div>
       </article>
 
-      <!-- Resumen -->
+      
       <article class="card">
         <h2 class="cardTitle">Resumen rápido</h2>
 
-        <div class="kpis">
+        <p v-if="loadingResumen" class="info">Cargando resumen...</p>
+        <p v-if="errorResumen" class="error">{{ errorResumen }}</p>
+
+        <div v-if="!loadingResumen && !errorResumen" class="kpis">
           <div class="kpi">
             <span class="kpiLabel">Ventas</span>
             <span class="kpiValue">{{ resumen.ventas }}</span>
@@ -46,14 +50,16 @@
 
           <div class="kpi">
             <span class="kpiLabel">Total cobrado</span>
-            <span class="kpiValue">${{ resumen.total.toFixed(2) }}</span>
+            <span class="kpiValue">$ {{ resumen.total.toFixed(2) }}</span>
           </div>
         </div>
 
-        
+        <button class="btn light full" @click="cargarResumen" :disabled="loadingResumen">
+          {{ loadingResumen ? "Actualizando..." : "Actualizar resumen" }}
+        </button>
       </article>
 
-      <!-- Acciones -->
+      
       <article class="card">
         <h2 class="cardTitle">Accesos rápidos</h2>
 
@@ -70,19 +76,25 @@
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "CajeroPanel",
+
   data() {
     return {
-      resumen: {
-        ventas: 0,
-        total: 0
-      }
+      resumen: { ventas: 0, total: 0 },
+      loadingResumen: false,
+      errorResumen: ""
     };
   },
+
+  async mounted() {
+    await this.cargarResumen();
+  },
+
   computed: {
     nombreMostrado() {
-      // Intentamos sacar el nombre guardado en localStorage.user
       const raw = localStorage.getItem("user");
       if (!raw) return "Usuario";
 
@@ -93,29 +105,60 @@ export default {
         return "Usuario";
       }
     },
+
     fechaHoy() {
-      const d = new Date();
-      return d.toLocaleDateString();
+      return new Date().toLocaleDateString();
     },
+
     horaAhora() {
-      const d = new Date();
-      return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      return new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
     }
   },
+
   methods: {
     goVentas() {
       this.$router.push("/inicio");
     },
+
     volver() {
-      // vuelve a la pantalla anterior si existe, si no, a inicio
       if (window.history.length > 1) this.$router.back();
       else this.$router.push("/inicio");
     },
+
     logout() {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       localStorage.removeItem("rol");
       this.$router.push("/login");
+    },
+
+    async cargarResumen() {
+      this.loadingResumen = true;
+      this.errorResumen = "";
+
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          this.$router.push("/login");
+          return;
+        }
+
+        const res = await axios.get(
+          "http://localhost:3000/api/pedidos/resumen/dia",
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        this.resumen.ventas = Number(res.data?.ventas ?? 0);
+        this.resumen.total = Number(res.data?.total ?? 0);
+      } catch (error) {
+        console.log("Error resumen cajero:", error);
+        this.errorResumen = error.response?.data?.mensaje || "Error cargando resumen";
+      } finally {
+        this.loadingResumen = false;
+      }
     }
   }
 };
@@ -168,7 +211,7 @@ export default {
 .grid {
   margin-top: 14px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
@@ -246,7 +289,15 @@ export default {
   font-size: 1.1rem;
 }
 
- 
+.info {
+  color: #374151;
+  font-weight: 700;
+}
+
+.error {
+  color: #b91c1c;
+  font-weight: 800;
+}
 
 .btn {
   border: none;
@@ -293,7 +344,6 @@ export default {
   width: 100%;
 }
 
-/* Responsive */
 @media (max-width: 980px) {
   .grid {
     grid-template-columns: 1fr;
@@ -310,4 +360,3 @@ export default {
   }
 }
 </style>
-

@@ -18,7 +18,18 @@
         <div class="row" v-for="u in usuarios" :key="u.id">
           <span>{{ u.nombre }}</span>
           <span class="muted">{{ u.email }}</span>
-          <span class="badge">{{ u.rol || "—" }}</span>
+          <select
+            class="role-select"
+            :disabled="u.id === myId"
+            :value="u.rol || 'cajero'"
+            @change="cambiarRol(u.id, $event.target.value)"
+          >
+            <option value="admin">admin</option>
+            <option value="cajero">cajero</option>
+            <option value="empleado">empleado</option>
+            <option value="cocina">cocina</option>
+          </select>
+
 
           <button
             class="btn-small"
@@ -102,10 +113,10 @@ export default {
     },
 
     async desactivarUsuario(id) {
-      // evita desactivarte a vos misma (extra seguridad, aunque ya está disabled)
+       
       if (id === this.myId) return;
 
-      // confirmación
+       
       const ok = confirm("¿Seguro que querés desactivar este usuario?");
       if (!ok) return;
 
@@ -125,13 +136,34 @@ export default {
         this.errorMessage =
           error.response?.data?.mensaje || "Error desactivando usuario";
       }
+    },
+        async cambiarRol(id, nuevoRol) {
+       
+      if (id === this.myId) return;
+
+      try {
+        const token = localStorage.getItem("token");
+
+        await axios.put(
+          `http://localhost:3000/api/usuarios/${id}/rol`,
+          { rol: nuevoRol },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+
+        await this.cargarUsuarios();
+      } catch (error) {
+        this.errorMessage =
+          error.response?.data?.mensaje || "Error cambiando rol";
+      }
     }
+
   }
+  
 };
 </script>
 
 <style scoped>
-/* Reutilizo la estética del AdminPanel */
+ 
 .admin-container {
   display: flex;
   justify-content: center;
@@ -278,6 +310,24 @@ export default {
   background: #fecaca;
   transform: translateY(-1px);
 }
+.role-select {
+  justify-self: start;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #fecaca;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 700;
+  font-size: 0.85rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.role-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 
 @media (max-width: 520px) {
   .admin-card {

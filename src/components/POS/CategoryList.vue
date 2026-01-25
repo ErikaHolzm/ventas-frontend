@@ -100,9 +100,7 @@ export default {
     background-color: #c9302c;
 }
 
-/* ---------------------------
-   MEDIA QUERY – Tablets 600–1024px
---------------------------- */
+ 
 @media (min-width: 600px) and (max-width: 1024px) {
   .categories {
     padding: 12px 20px;
@@ -117,9 +115,7 @@ export default {
   }
 }
 
-/* ---------------------------
-   MEDIA QUERY – Tablets grandes 900–1200px
---------------------------- */
+ 
 @media (min-width: 900px) and (max-width: 1200px) {
   .categories {
     padding: 15px 25px;

@@ -1,12 +1,8 @@
 <template>
   <main class="inicio">
-    
-    
     <CategoryList @category-selected="setCategory" />
-    
-    
-    <header class="titulo">
 
+    <header class="titulo">
       <div class="left">
         <h1>Sistema de Ventas</h1>
         <p>Bienvenida al panel de ventas del restaurante</p>
@@ -22,40 +18,28 @@
             ? 'Empleado'
             : 'Invitado'
           }}
-
         </span>
-        
 
-        <button class="perfil-btn" @click="goToProfile">
-          Ver Perfil
-        </button>
-        <button
-          v-if="userRole === 'admin'"
-          class="perfil-btn"
-          @click="goToAdmin"
-          >
+        <button class="perfil-btn" @click="goToProfile">Ver Perfil</button>
+
+        <button v-if="userRole === 'admin'" class="perfil-btn" @click="goToAdmin">
           Panel Admin
         </button>
 
-        <button class="logout-btn" @click="logout">
-          Cerrar sesión
-        </button>
+        <button class="logout-btn" @click="logout">Cerrar sesión</button>
       </div>
-
     </header>
 
-    
     <div class="main-content">
-
-      
       <section class="product-area">
-        <ProductGrid
-          :currentCategory="selectedCategory"
-          @add-to-cart="onAddToCart"
-        />
+        <div class="product-scroll">
+          <ProductGrid
+            :currentCategory="selectedCategory"
+            @add-to-cart="onAddToCart"
+          />
+        </div>
       </section>
 
-      
       <aside class="cart-area">
         <CartPanel
           :cart="cart"
@@ -64,14 +48,12 @@
           @process-payment="onProcessPayment"
         />
       </aside>
-
     </div>
-
   </main>
 </template>
 
 <script>
-
+import axios from "axios";
 
 import CategoryList from "./POS/CategoryList.vue";
 import ProductGrid from "./POS/ProductGrid.vue";
@@ -79,11 +61,7 @@ import CartPanel from "./POS/CartPanel.vue";
 
 export default {
   name: "Inicio",
-  components: {
-    CategoryList,
-    ProductGrid,
-    CartPanel
-  },
+  components: { CategoryList, ProductGrid, CartPanel },
 
   data() {
     return {
@@ -100,27 +78,21 @@ export default {
 
   methods: {
     goToProfile() {
-    const rol = localStorage.getItem("rol");
-
-    if (rol === "admin") {
-      this.$router.push("/admin");
-    } else if (rol === "cajero") {
-      this.$router.push("/cajero");
-    } else {
-      this.$router.push("/inicio");
-    }
-  },
-
+      const rol = localStorage.getItem("rol");
+      if (rol === "admin") this.$router.push("/admin");
+      else if (rol === "cajero") this.$router.push("/cajero");
+      else this.$router.push("/inicio");
+    },
 
     goToAdmin() {
       this.$router.push("/admin");
     },
 
     logout() {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        localStorage.removeItem("rol");
-        this.$router.push("/login");
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("rol");
+      this.$router.push("/login");
     },
 
     setCategory(cat) {
@@ -128,65 +100,125 @@ export default {
     },
 
     onAddToCart(product) {
-      const existing = this.cart.find(item => item.id === product.id);
+      const existing = this.cart.find((item) => item.id === product.id);
 
-      if (existing) {
-        existing.quantity += 1;
-      } else {
+      if (existing) existing.quantity += 1;
+      else {
         this.cart.push({
           id: product.id,
           name: product.name,
-          price: product.price,
+          price: Number(product.price),
           quantity: 1
         });
       }
     },
 
     onRemoveItem(productId) {
-      this.cart = this.cart.filter(item => item.id !== productId);
+      this.cart = this.cart.filter((item) => item.id !== productId);
     },
 
     onClearCart() {
       this.cart = [];
     },
 
-    // Aquí preparamos el lugar para llamar a tu backend
+    // ✅ COBRAR PRIMERO (crear pedido -> cobrar)
     async onProcessPayment() {
       if (!this.cart.length) return;
 
-      const total = this.cart.reduce(
-        (sum, item) => sum + item.price * item.quantity,
-        0
-      );
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          alert("No hay token. Iniciá sesión de nuevo.");
+          this.$router.push("/login");
+          return;
+        }
 
-      const order = {
-        items: this.cart,
-        total,
-        date: new Date().toISOString()
-        // Podés agregar más cosas después: mesa, mozo, método de pago, etc.
-      };
+        // ✅ Prompt método de pago
+        const raw = window.prompt(
+          "Método de pago: efectivo / debito / credito / transferencia",
+          "efectivo"
+        );
 
-      // 🔻 EJEMPLO de cómo sería la petición al backend con Axios:
-      // try {
-      //   const response = await axios.post(
-      //     "http://TU_BACKEND_URL/api/orders", // ⬅️ ACA IRÍA LA URL DE TU BACKEND
-      //     order
-      //   );
-      //   console.log("Respuesta del backend:", response.data);
-      // } catch (error) {
-      //   console.error("Error al enviar la orden al backend:", error);
-      // }
+        // ✅ SI CANCELA (raw === null) -> NO SE CREA PEDIDO, NO SE COBRA
+        if (raw === null) {
+          alert("Pago cancelado.");
+          return;
+        }
 
-      // 🔹 Por ahora sigue siendo solo simulación en el front:
-      alert("Pago procesado correctamente. Gracias por su compra! (Simulación sin backend)");
-      this.cart = [];
+        const normalizar = (txt) =>
+          String(txt || "")
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+
+        const metodo = normalizar(raw);
+
+        const mapa = {
+          efectivo: "efectivo",
+          cash: "efectivo",
+          debito: "debito",
+          tarjeta: "debito",
+          credito: "credito",
+          transferencia: "transferencia",
+          transf: "transferencia"
+        };
+
+        // ✅ Si escribe algo inválido -> cancelamos (NO usar default "efectivo")
+        const metodo_pago = mapa[metodo];
+        if (!metodo_pago) {
+          alert("Método inválido. Pago cancelado.");
+          return;
+        }
+
+        // ✅ Confirmación final (opcional pero recomendable)
+        const confirmar = window.confirm(`Confirmar cobro por ${metodo_pago}?`);
+        if (!confirmar) {
+          alert("Pago cancelado.");
+          return;
+        }
+
+        const headers = { Authorization: `Bearer ${token}` };
+
+        const items = this.cart.map((item) => ({
+          producto_id: item.id,
+          cantidad: item.quantity
+        }));
+
+        // 1) Crear pedido
+        const creado = await axios.post(
+          "http://localhost:3000/api/pedidos",
+          { items },
+          { headers }
+        );
+
+        const pedidoId = creado.data?.pedidoId;
+        const total = Number(creado.data?.total || 0);
+
+        if (!pedidoId) throw new Error("El backend no devolvió pedidoId");
+
+        // 2) Cobrar pedido
+        await axios.put(
+          `http://localhost:3000/api/pedidos/${pedidoId}/cobrar`,
+          { metodo_pago },
+          { headers }
+        );
+
+        alert(
+          `✅ Pedido #${pedidoId} COBRADO\nTotal: $${total.toFixed(2)}\nMétodo: ${metodo_pago}`
+        );
+
+        this.cart = [];
+      } catch (error) {
+        console.error("Error procesando pago:", error);
+        alert(error.response?.data?.mensaje || error.message || "Error al procesar el pago");
+      }
     }
   }
 };
 </script>
 
 <style scoped>
-/* ------------------ HEADER ------------------ */
 .titulo {
   padding: 10px 20px;
   background: #fff;
@@ -229,8 +261,6 @@ export default {
   background: #991b1b;
 }
 
-/* ------------------ DISEÑO EXISTENTE ------------------ */
-
 .inicio {
   height: 100vh;
   width: 100vw;
@@ -261,8 +291,6 @@ export default {
   border-left: 2px solid #ddd;
   overflow-y: auto;
 }
-
-/* Responsividad */
 
 @media (max-width: 900px) {
   .inicio {

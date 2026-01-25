@@ -135,7 +135,7 @@ export default {
         nombre: "",
         precio: "",
         categoria_id: "",
-        imagen_url: "" // ✅ NUEVO
+        imagen_url: "" 
       },
       creating: false
     };
@@ -196,7 +196,7 @@ export default {
       try {
         const token = localStorage.getItem("token");
 
-        // ✅ mandamos imagen_url también
+        
         await axios.post(
           "http://localhost:3000/api/productos",
           {
@@ -230,7 +230,7 @@ export default {
       try {
         const token = localStorage.getItem("token");
 
-        // ✅ TU ROUTER REAL: PATCH /api/productos/:id/desactivar
+        
         await axios.patch(
           `http://localhost:3000/api/productos/${id}/desactivar`,
           {},
@@ -272,11 +272,12 @@ export default {
 .admin-container {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   min-height: 100vh;
   background: #f3f4f6;
   padding: 20px;
   box-sizing: border-box;
+  
 }
 
 .admin-card {
@@ -287,7 +288,9 @@ export default {
   width: 100%;
   max-width: 980px;
   text-align: center;
+ 
 }
+
 
 .admin-title {
   font-size: 1.6rem;
@@ -380,13 +383,15 @@ export default {
   cursor: not-allowed;
 }
 
-/* LISTA */
+
 .list {
   text-align: left;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   overflow: hidden;
   margin-top: 10px;
+  max-height: 50vh;
+  overflow-y: auto;
 }
 
 .row {

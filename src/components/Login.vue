@@ -6,7 +6,7 @@
 
       <form @submit.prevent="isRegister ? handleRegister() : handleLogin()" class="login-form">
 
-  <!-- Nombre SOLO si está en modo registro -->
+  
   <div class="form-group" v-if="isRegister">
     <label for="nombre">Nombre</label>
     <input
@@ -40,15 +40,15 @@
     />
   </div>
 
-  <!-- BOTÓN PRINCIPAL -->
+  
   <button class="btn-login" type="submit">
     {{ isRegister ? "Crear Cuenta" : "Entrar" }}
   </button>
 
-  <!-- ERROR -->
+  
   <p class="login-error" v-if="errorMessage">{{ errorMessage }}</p>
 
-  <!-- BOTÓN CAMBIO LOGIN/REGISTRO -->
+  
   <p
     style="margin-top: 12px; cursor: pointer; color: #b91c1c; font-weight:600;"
     @click="toggleForm"
@@ -100,16 +100,18 @@ export default {
 
         const rol = res.data.usuario.rol;
 
-        if (rol === "admin") {
-      this.$router.push("/admin");
-        } else if (rol === "cajero") {
-      this.$router.push("/cajero");
-        } else {
-      this.$router.push("/inicio");
-        }
+          if (rol === "admin") {
+            this.$router.push("/admin");
+          } else if (rol === "cajero") {
+           this.$router.push("/cajero");
+          } else if (rol === "cocina") {
+            this.$router.push("/cocina");
+          } else {
+           this.$router.push("/inicio");  
+          }
 
-      } catch (error) {
-    this.errorMessage = error.response?.data?.mensaje || "Error en login";
+        } catch (error) {
+      this.errorMessage = error.response?.data?.mensaje || "Error en login";
       }
     },
 
@@ -139,7 +141,7 @@ export default {
 
 
 <style scoped>
-/* Contenedor general */
+
 .login-container {
   display: flex;
   justify-content: center;
@@ -150,7 +152,7 @@ export default {
   box-sizing: border-box;
 }
 
-/* Tarjeta */
+
 .login-card {
   background: #ffffff;
   padding: 30px 26px;
@@ -161,7 +163,7 @@ export default {
   text-align: center;
 }
 
-/* Títulos */
+
 .login-title {
   font-size: 1.6rem;
   font-weight: 700;
@@ -175,7 +177,7 @@ export default {
   margin-bottom: 20px;
 }
 
-/* Inputs */
+
 .form-group {
   text-align: left;
   margin-bottom: 16px;
@@ -202,7 +204,7 @@ input:focus {
   border-color: #b91c1c;
 }
 
-/* Botón Login */
+
 .btn-login {
   width: 100%;
   padding: 12px;
@@ -229,7 +231,7 @@ input:focus {
   font-weight: 600;
 }
 
-/* Responsive */
+
 @media (max-width: 480px) {
   .login-card {
     padding: 24px;

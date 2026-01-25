@@ -138,7 +138,7 @@ export default {
   color: #b91c1c;
 }
 
-/* Botón X */
+ 
 .cart-remove {
   border: none;
   background: transparent;
@@ -155,7 +155,7 @@ export default {
   color: #b91c1c;
 }
 
-/* Footer del carrito */
+ 
 .cart-footer {
   margin-top: auto;
   border-top: 1px solid #e5e7eb;
@@ -177,7 +177,7 @@ export default {
   color: #b91c1c;
 }
 
-/* Botones grandes */
+ 
 .btn {
   width: 100%;
   padding: 10px 14px;

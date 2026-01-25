@@ -105,15 +105,15 @@ export default {
       }
     },
 
-    obtenerCategoriaIdPorNombre(nombreCategoria) {
-  const normalizar = (txt) =>
-    String(txt || "").trim().toLowerCase();
+        obtenerCategoriaIdPorNombre(nombreCategoria) {
+      const normalizar = (txt) =>
+        String(txt || "").trim().toLowerCase();
 
-  const buscada = normalizar(nombreCategoria);
+      const buscada = normalizar(nombreCategoria);
 
-  const cat = this.categorias.find(c => normalizar(c.nombre) === buscada);
-  return cat ? cat.id : null;
-},
+      const cat = this.categorias.find(c => normalizar(c.nombre) === buscada);
+      return cat ? cat.id : null;
+    },
 
 
     async cargarProductosPorCategoria() {
