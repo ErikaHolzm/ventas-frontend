@@ -24,7 +24,7 @@
       id="email"
       v-model="email"
       type="text"
-      placeholder="ej: empleado1"
+      placeholder="nombre@ejemplo.com"
       required
     />
   </div>
@@ -58,6 +58,23 @@
 
 </form>
 
+      <!-- Demo pública: entrar con un clic con cada rol -->
+      <div class="demo" v-if="!isRegister">
+        <p class="demo-titulo">Probar la demo como</p>
+        <div class="demo-botones">
+          <button
+            v-for="cuenta in cuentasDemo"
+            :key="cuenta.email"
+            type="button"
+            class="demo-btn"
+            @click="entrarComo(cuenta)"
+          >
+            {{ cuenta.rol }}
+          </button>
+        </div>
+        <p class="demo-nota">Admin ve reportes y productos, cajero cobra pedidos y cocina los prepara.</p>
+      </div>
+
     </div>
   </div>
 </template>
@@ -74,11 +91,22 @@ export default {
       password: "",
       nombre: "",
       errorMessage: "",
-      isRegister: false
+      isRegister: false,
+      cuentasDemo: [
+        { rol: "Admin", email: "admin.demo@example.com", password: "AdminDemo-2026" },
+        { rol: "Cajero", email: "cajero.demo@example.com", password: "CajeroDemo-2026" },
+        { rol: "Cocina", email: "cocina.demo@example.com", password: "CocinaDemo-2026" }
+      ]
     };
   },
 
   methods: {
+
+    entrarComo(cuenta) {
+      this.email = cuenta.email;
+      this.password = cuenta.password;
+      this.handleLogin();
+    },
 
     toggleForm() {
       this.isRegister = !this.isRegister;
@@ -231,6 +259,48 @@ input:focus {
   font-weight: 600;
 }
 
+
+.demo {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.demo-titulo {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  color: #374151;
+  font-weight: 600;
+}
+
+.demo-botones {
+  display: flex;
+  gap: 8px;
+}
+
+.demo-btn {
+  flex: 1;
+  padding: 9px 0;
+  border-radius: 999px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.demo-btn:hover {
+  border-color: #b91c1c;
+  color: #b91c1c;
+}
+
+.demo-nota {
+  margin: 10px 0 0;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
 
 @media (max-width: 480px) {
   .login-card {
