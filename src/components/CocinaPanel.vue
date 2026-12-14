@@ -28,7 +28,7 @@
               <div class="pedido-meta">
                 Total: <b>${{ Number(p.total).toLocaleString("es-UY") }}</b>
               </div>
-              <div class="pedido-meta">Estado: <span class="badge">{{ p.estado }}</span></div>
+              <div class="pedido-meta">Estado: <span class="badge">{{ p.estado === "en_proceso" ? "en preparación" : p.estado }}</span></div>
             </div>
 
             <button class="btn-small" @click="verDetalle(p.id)">
@@ -52,7 +52,7 @@
               :disabled="p.estado !== 'pendiente'"
               @click="cambiarEstado(p.id, 'en_proceso')"
             >
-              Pasar a “en_proceso”
+              Empezar a preparar
             </button>
 
             <button
@@ -60,7 +60,7 @@
               :disabled="p.estado === 'entregado'"
               @click="cambiarEstado(p.id, 'entregado')"
             >
-              Marcar “entregado”
+              Marcar entregado
             </button>
 
             <button
