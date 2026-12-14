@@ -26,7 +26,7 @@
             <div>
               <div class="pedido-title">Pedido #{{ p.id }}</div>
               <div class="pedido-meta">
-                Total: <b>$ {{ Number(p.total).toFixed(2) }}</b>
+                Total: <b>${{ Number(p.total).toLocaleString("es-UY") }}</b>
               </div>
               <div class="pedido-meta">Estado: <span class="badge">{{ p.estado }}</span></div>
             </div>
@@ -41,7 +41,7 @@
 
             <ul v-else class="items">
               <li v-for="it in detalleItems" :key="it.producto_id">
-                {{ it.producto }} — x{{ it.cantidad }} — ${{ Number(it.subtotal).toFixed(2) }}
+                {{ it.producto }} — x{{ it.cantidad }} — ${{ Number(it.subtotal).toLocaleString("es-UY") }}
               </li>
             </ul>
           </div>

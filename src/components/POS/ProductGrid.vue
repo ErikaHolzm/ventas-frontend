@@ -10,7 +10,8 @@
     </p>
 
     <div v-if="!loading && !errorMessage && products.length" class="products">
-      <article v-for="product in products" :key="product.id" class="product-card">
+      <!-- Toda la tarjeta agrega el producto (antes tenía cursor de clic pero solo funcionaba el "+") -->
+      <article v-for="product in products" :key="product.id" class="product-card" @click="handleAdd(product)">
         <img
           :src="getImage(product)"
           :alt="`Imagen de ${product.name}`"
@@ -22,9 +23,9 @@
           <h3 class="product-name">{{ product.name }}</h3>
 
           <div class="product-footer">
-            <span class="product-price">${{ product.price }}</span>
+            <span class="product-price">${{ Number(product.price).toLocaleString("es-UY") }}</span>
 
-            <button class="product-add" @click="handleAdd(product)">
+            <button class="product-add" :aria-label="`Agregar ${product.name}`" @click.stop="handleAdd(product)">
               +
             </button>
           </div>
@@ -196,8 +197,8 @@ export default {
 }
 
 .category-title {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: 1.4rem;
+  font-weight: 800;
   margin-bottom: 16px;
   color: #111827;
 }
@@ -230,6 +231,10 @@ export default {
   flex-direction: column;
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.product-card:active {
+  transform: scale(0.98);
 }
 
 .product-card:hover {
@@ -268,7 +273,7 @@ export default {
 .product-price {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #b91c1c;
+  color: var(--texto);
 }
 
 .product-add {
@@ -276,7 +281,7 @@ export default {
   height: 30px;
   border-radius: 999px;
   border: none;
-  background: #b91c1c;
+  background: var(--rojo);
   color: #ffffff;
   font-size: 1.2rem;
   display: flex;
@@ -304,8 +309,18 @@ export default {
     padding: 12px;
   }
 
+  /* Dos columnas en el celular: antes era una tarjeta gigante por fila */
   .products {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .product-image {
+    height: 110px;
+  }
+
+  .product-name {
+    font-size: 0.88rem;
   }
 }
 </style>

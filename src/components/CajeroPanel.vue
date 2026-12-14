@@ -50,7 +50,7 @@
 
           <div class="kpi">
             <span class="kpiLabel">Total cobrado</span>
-            <span class="kpiValue">$ {{ resumen.total.toFixed(2) }}</span>
+            <span class="kpiValue">${{ resumen.total.toLocaleString("es-UY") }}</span>
           </div>
         </div>
 

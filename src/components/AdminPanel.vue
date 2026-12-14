@@ -74,7 +74,7 @@
               <div class="kpi">
                 <span class="kpiLabel">Total de ventas</span>
                 <span class="kpiValue">
-                  $ {{ Number(reporte.ventas_cobradas).toFixed(2) }}
+                  ${{ Number(reporte.ventas_cobradas).toLocaleString("es-UY") }}
                 </span>
               </div>
 
@@ -115,7 +115,7 @@
               <div class="fila" v-for="(v, k) in reporte.por_metodo" :key="k">
                 <span class="metodo">{{ k }}</span>
                 <span>{{ v.cantidad }}</span>
-                <span>$ {{ Number(v.total).toFixed(2) }}</span>
+                <span>${{ Number(v.total).toLocaleString("es-UY") }}</span>
               </div>
             </div>
           </div>
@@ -193,7 +193,7 @@
 
             <div class="prodRow" v-for="p in productos" :key="p.id">
               <span class="bold">{{ p.nombre }}</span>
-              <span>$ {{ Number(p.precio).toFixed(2) }}</span>
+              <span>${{ Number(p.precio).toLocaleString("es-UY") }}</span>
               <span>{{ p.categoria || p.categoria_nombre || "—" }}</span>
 
 

@@ -47,83 +47,49 @@ export default {
 
 
 <style scoped>
+/* Categorías como "pastillas" que se deslizan de costado en el celular */
 .categories {
-    display: flex;
-    gap: 0;
-    padding: 10px 15px;
-    background: #ffffff; 
-    border-bottom: 1px solid #ddd;
-    overflow-x: auto;
+  display: flex;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--borde);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.categories::-webkit-scrollbar {
+  display: none;
 }
 
 .category-btn {
-    background: #ffffff;
-    color: #666;
-    border: 1px solid #e0e0e0;
-    border-right: none;
-    padding: 12px 20px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    text-transform: capitalize;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.category-btn:first-child {
-    border-top-left-radius: 6px;
-    border-bottom-left-radius: 6px;
-}
-
-.category-btn:last-child {
-    border-right: 1px solid #e0e0e0;
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
+  flex-shrink: 0;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: #ffffff;
+  color: #374151;
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .category-btn:hover {
-    background-color: #f5f5f5;
+  border-color: #d1d5db;
+  background: #f9fafb;
 }
 
 .category-btn[aria-selected="true"] {
-    background-color: #d9534f;
-    color: white;
-    font-weight: 700;
-    border-color: #d9534f;
-    z-index: 1;
-    position: relative;
+  background: var(--texto);
+  border-color: var(--texto);
+  color: #ffffff;
 }
 
-.category-btn[aria-selected="true"]:hover {
-    background-color: #c9302c;
-}
-
- 
-@media (min-width: 600px) and (max-width: 1024px) {
+@media (max-width: 600px) {
   .categories {
-    padding: 12px 20px;
-    gap: 6px;
-    overflow-x: auto;
-    white-space: nowrap;
-  }
-
-  .category-btn {
-    padding: 14px 22px;
-    font-size: 15px;
-  }
-}
-
- 
-@media (min-width: 900px) and (max-width: 1200px) {
-  .categories {
-    padding: 15px 25px;
-  }
-
-  .category-btn {
-    padding: 16px 26px;
-    font-size: 16px;
+    padding: 10px 12px;
   }
 }
 </style>

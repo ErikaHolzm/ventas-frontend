@@ -1,54 +1,54 @@
 <template>
   <main class="inicio">
-    <CategoryList @category-selected="setCategory" />
-
     <header class="titulo">
-      <div class="left">
-        <h1>Sistema de Ventas</h1>
-        <p>Bienvenida al panel de ventas del restaurante</p>
+      <div class="marca">
+        <span class="marca-logo" aria-hidden="true">$</span>
+        <div>
+          <h1>Punto de venta</h1>
+          <p>{{ nombreUsuario }} · {{ nombreRol }}</p>
+        </div>
       </div>
 
       <div class="right">
-        <span class="user-role">
-          {{ userRole === 'admin'
-            ? 'Administrador'
-            : userRole === 'cajero'
-            ? 'Cajero'
-            : userRole === 'empleado'
-            ? 'Empleado'
-            : 'Invitado'
-          }}
-        </span>
-
-        <button class="perfil-btn" @click="goToProfile">Ver Perfil</button>
-
-        <button v-if="userRole === 'admin'" class="perfil-btn" @click="goToAdmin">
-          Panel Admin
-        </button>
-
-        <button class="logout-btn" @click="logout">Cerrar sesión</button>
+        <button v-if="userRole === 'admin'" class="perfil-btn" @click="$router.push('/admin')">Panel admin</button>
+        <button v-else-if="userRole === 'cajero'" class="perfil-btn" @click="$router.push('/cajero')">Mi turno</button>
+        <button class="logout-btn" @click="logout">Salir</button>
       </div>
     </header>
 
+    <!-- Antes las categorías estaban arriba del título -->
+    <CategoryList @category-selected="setCategory" />
+
     <div class="main-content">
       <section class="product-area">
-        <div class="product-scroll">
-          <ProductGrid
-            :currentCategory="selectedCategory"
-            @add-to-cart="onAddToCart"
-          />
-        </div>
+        <ProductGrid :currentCategory="selectedCategory" @add-to-cart="onAddToCart" />
       </section>
 
       <aside class="cart-area">
         <CartPanel
           :cart="cart"
-          @remove-item="onRemoveItem"
+          @change-qty="onChangeQty"
           @clear-cart="onClearCart"
-          @process-payment="onProcessPayment"
+          @process-payment="abrirPago"
         />
       </aside>
     </div>
+
+    <!-- En el celular el carrito queda abajo de todo: esta barra muestra el total y lleva hasta él -->
+    <a v-if="cart.length" href="#orden" class="barra-orden">
+      <span>{{ unidades }} {{ unidades === 1 ? "producto" : "productos" }}</span>
+      <strong>Ver orden · ${{ total.toLocaleString("es-UY") }}</strong>
+    </a>
+
+    <PagoModal
+      v-if="pago.abierto"
+      :total="total"
+      :procesando="pago.procesando"
+      :error="pago.error"
+      :resultado="pago.resultado"
+      @confirmar="cobrar"
+      @cerrar="cerrarPago"
+    />
   </main>
 </template>
 
@@ -58,36 +58,45 @@ import axios from "axios";
 import CategoryList from "./POS/CategoryList.vue";
 import ProductGrid from "./POS/ProductGrid.vue";
 import CartPanel from "./POS/CartPanel.vue";
+import PagoModal from "./POS/PagoModal.vue";
+
+const ROLES = { admin: "Administrador", cajero: "Cajero", cocina: "Cocina", empleado: "Empleado" };
 
 export default {
   name: "Inicio",
-  components: { CategoryList, ProductGrid, CartPanel },
+  components: { CategoryList, ProductGrid, CartPanel, PagoModal },
 
   data() {
     return {
       selectedCategory: "Hamburguesas",
-      cart: []
+      cart: [],
+      pago: { abierto: false, procesando: false, error: "", resultado: null }
     };
   },
 
   computed: {
     userRole() {
       return localStorage.getItem("rol") || "invitado";
+    },
+    nombreRol() {
+      return ROLES[this.userRole] || "Invitado";
+    },
+    nombreUsuario() {
+      try {
+        return JSON.parse(localStorage.getItem("user"))?.nombre || "";
+      } catch {
+        return "";
+      }
+    },
+    total() {
+      return this.cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    },
+    unidades() {
+      return this.cart.reduce((sum, item) => sum + item.quantity, 0);
     }
   },
 
   methods: {
-    goToProfile() {
-      const rol = localStorage.getItem("rol");
-      if (rol === "admin") this.$router.push("/admin");
-      else if (rol === "cajero") this.$router.push("/cajero");
-      else this.$router.push("/inicio");
-    },
-
-    goToAdmin() {
-      this.$router.push("/admin");
-    },
-
     logout() {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
@@ -101,117 +110,61 @@ export default {
 
     onAddToCart(product) {
       const existing = this.cart.find((item) => item.id === product.id);
-
       if (existing) existing.quantity += 1;
-      else {
-        this.cart.push({
-          id: product.id,
-          name: product.name,
-          price: Number(product.price),
-          quantity: 1
-        });
-      }
+      else this.cart.push({ id: product.id, name: product.name, price: Number(product.price), quantity: 1 });
     },
 
-    onRemoveItem(productId) {
-      this.cart = this.cart.filter((item) => item.id !== productId);
+    // Suma o resta una unidad; si llega a 0, el producto sale de la orden
+    onChangeQty(productId, cambio) {
+      const item = this.cart.find((i) => i.id === productId);
+      if (!item) return;
+      item.quantity += cambio;
+      if (item.quantity <= 0) this.cart = this.cart.filter((i) => i.id !== productId);
     },
 
     onClearCart() {
       this.cart = [];
     },
 
-    // ✅ COBRAR PRIMERO (crear pedido -> cobrar)
-    async onProcessPayment() {
+    abrirPago() {
       if (!this.cart.length) return;
+      this.pago = { abierto: true, procesando: false, error: "", resultado: null };
+    },
+
+    cerrarPago() {
+      // Si ya se cobró, se limpia la orden para la próxima venta
+      if (this.pago.resultado) this.cart = [];
+      this.pago = { abierto: false, procesando: false, error: "", resultado: null };
+    },
+
+    // Crea el pedido y lo cobra con el método elegido en el cartel
+    async cobrar(metodo_pago) {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        this.$router.push("/login");
+        return;
+      }
+
+      this.pago.procesando = true;
+      this.pago.error = "";
+      const headers = { Authorization: `Bearer ${token}` };
 
       try {
-        const token = localStorage.getItem("token");
-        if (!token) {
-          alert("No hay token. Iniciá sesión de nuevo.");
-          this.$router.push("/login");
-          return;
-        }
-
-        // ✅ Prompt método de pago
-        const raw = window.prompt(
-          "Método de pago: efectivo / debito / credito / transferencia",
-          "efectivo"
-        );
-
-        // ✅ SI CANCELA (raw === null) -> NO SE CREA PEDIDO, NO SE COBRA
-        if (raw === null) {
-          alert("Pago cancelado.");
-          return;
-        }
-
-        const normalizar = (txt) =>
-          String(txt || "")
-            .trim()
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "");
-
-        const metodo = normalizar(raw);
-
-        const mapa = {
-          efectivo: "efectivo",
-          cash: "efectivo",
-          debito: "debito",
-          tarjeta: "debito",
-          credito: "credito",
-          transferencia: "transferencia",
-          transf: "transferencia"
-        };
-
-        // ✅ Si escribe algo inválido -> cancelamos (NO usar default "efectivo")
-        const metodo_pago = mapa[metodo];
-        if (!metodo_pago) {
-          alert("Método inválido. Pago cancelado.");
-          return;
-        }
-
-        // ✅ Confirmación final (opcional pero recomendable)
-        const confirmar = window.confirm(`Confirmar cobro por ${metodo_pago}?`);
-        if (!confirmar) {
-          alert("Pago cancelado.");
-          return;
-        }
-
-        const headers = { Authorization: `Bearer ${token}` };
-
-        const items = this.cart.map((item) => ({
-          producto_id: item.id,
-          cantidad: item.quantity
-        }));
+        const items = this.cart.map((item) => ({ producto_id: item.id, cantidad: item.quantity }));
 
         // 1) Crear pedido
-        const creado = await axios.post(
-          "/api/pedidos",
-          { items },
-          { headers }
-        );
-
+        const creado = await axios.post("/api/pedidos", { items }, { headers });
         const pedidoId = creado.data?.pedidoId;
-        const total = Number(creado.data?.total || 0);
-
-        if (!pedidoId) throw new Error("El backend no devolvió pedidoId");
+        if (!pedidoId) throw new Error("No se pudo crear el pedido");
 
         // 2) Cobrar pedido
-        await axios.put(
-          `/api/pedidos/${pedidoId}/cobrar`,
-          { metodo_pago },
-          { headers }
-        );
+        await axios.put(`/api/pedidos/${pedidoId}/cobrar`, { metodo_pago }, { headers });
 
-        alert(
-          `✅ Pedido #${pedidoId} COBRADO\nTotal: $${total.toFixed(2)}\nMétodo: ${metodo_pago}`
-        );
-
-        this.cart = [];
+        this.pago.resultado = { pedidoId, total: Number(creado.data?.total || this.total), metodo: metodo_pago };
       } catch (error) {
-        console.error("Error procesando pago:", error);
-        alert(error.response?.data?.mensaje || error.message || "Error al procesar el pago");
+        this.pago.error = error.response?.data?.mensaje || error.message || "No se pudo cobrar el pedido";
+      } finally {
+        this.pago.procesando = false;
       }
     }
   }
@@ -220,118 +173,158 @@ export default {
 
 <style scoped>
 .titulo {
-  padding: 10px 20px;
+  padding: 14px 24px;
   background: #fff;
-  border-bottom: 1px solid #ddd;
+  border-bottom: 1px solid var(--borde);
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
-.right {
+.marca {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.user-role {
-  font-weight: bold;
-  color: #b91c1c;
+.marca-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--rojo);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+
+.marca h1 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.marca p {
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .perfil-btn,
 .logout-btn {
-  padding: 6px 12px;
-  border: none;
-  border-radius: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
   cursor: pointer;
   font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .perfil-btn {
-  background: #e5e7eb;
+  background: #fff;
+  border: 1px solid var(--borde);
+  color: var(--texto);
+}
+
+.perfil-btn:hover {
+  background: #f9fafb;
 }
 
 .logout-btn {
-  background: #b91c1c;
-  color: white;
+  background: var(--texto);
+  border: 1px solid var(--texto);
+  color: #fff;
 }
 
 .logout-btn:hover {
-  background: #991b1b;
+  background: #000;
 }
 
+/* En compu: pantalla fija, con scroll solo en los productos y en la orden */
 .inicio {
   height: 100vh;
-  width: 100vw;
   display: flex;
   flex-direction: column;
-  background: #f0f0f0;
+  background: var(--fondo);
   overflow: hidden;
 }
 
 .main-content {
   flex: 1;
+  min-height: 0;
   display: flex;
-  flex-direction: row;
-  width: 100%;
-  height: 100%;
 }
 
 .product-area {
-  flex: 3;
-  padding: 20px;
+  flex: 1;
   overflow-y: auto;
-  box-sizing: border-box;
 }
 
 .cart-area {
-  flex: 1;
+  width: 380px;
+  flex-shrink: 0;
   background: #ffffff;
-  border-left: 2px solid #ddd;
+  border-left: 1px solid var(--borde);
   overflow-y: auto;
 }
 
+.barra-orden {
+  display: none;
+}
+
+/* Tablet y celular: la página se desplaza normalmente y la orden queda abajo */
 @media (max-width: 900px) {
   .inicio {
     height: auto;
     min-height: 100vh;
-    overflow: auto;
+    overflow: visible;
+    padding-bottom: 80px;
   }
 
   .main-content {
     flex-direction: column;
-    height: auto;
   }
 
-  .product-area,
   .cart-area {
-    flex: none;
     width: 100%;
-    padding: 16px;
+    border-left: none;
+    border-top: 1px solid var(--borde);
+    scroll-margin-top: 12px;
   }
 
-  .cart-area {
-    border-left: none;
-    border-top: 1px solid #ddd;
+  .barra-orden {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--texto);
+    color: #fff;
+    text-decoration: none;
+    font-size: 0.92rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   }
 }
 
 @media (max-width: 600px) {
   .titulo {
-    padding: 8px 12px;
+    padding: 10px 12px;
   }
 
-  .product-area,
-  .cart-area {
-    padding: 12px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .inicio {
-    height: auto;
-    overflow: visible;
+  .marca-logo {
+    width: 34px;
+    height: 34px;
   }
 }
 </style>

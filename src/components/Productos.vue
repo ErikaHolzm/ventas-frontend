@@ -80,7 +80,7 @@
 
         <div class="row" v-for="p in productos" :key="p.id">
           <span>{{ p.nombre }}</span>
-          <span class="muted">$ {{ p.precio }}</span>
+          <span class="muted">${{ Number(p.precio).toLocaleString("es-UY") }}</span>
           <span class="badge">{{ p.categoria }}</span>
 
           <span class="estado" :class="{ off: p.activo === 0 }">

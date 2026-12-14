@@ -18,7 +18,7 @@ Para ver el recorrido completo: como cajero agregá productos y cobrá el pedido
 
 ## Qué hace
 
-- **Punto de venta:** productos por categoría con foto y precio, carrito con total y cobro por efectivo, débito, crédito o transferencia.
+- **Punto de venta:** 29 productos en 5 categorías, orden con cantidades (+ / −) y total, y cobro en un cartel propio eligiendo efectivo, débito, crédito o transferencia.
 - **Cocina:** lista de pedidos pendientes y en proceso, con su detalle.
 - **Admin:** alta, edición, baja y reactivación de productos; gestión de usuarios y roles; reporte del día por estado y por método de pago.
 - Rutas protegidas según el rol guardado al iniciar sesión.
@@ -42,3 +42,8 @@ Para apuntar a otro backend, creá un archivo `.env` con `VITE_API_URL=https://t
 | --- | --- | --- |
 | Abrir la demo publicada | No funcionaba: la dirección del backend estaba escrita como `localhost` en 25 lugares | Corregido: una sola variable de entorno |
 | Entrar a la demo sin cuenta | No había forma de saber con qué usuario probar cada rol | Corregido: botones de acceso para admin, cajero y cocina |
+| Usar el punto de venta en el celular | La pantalla no se podía desplazar (el `body` tenía `overflow: hidden`): solo se veían los primeros productos y nunca la orden | Corregido, con una barra fija que muestra el total y lleva a la orden |
+| Cobrar | Había que escribir el método de pago en un `prompt` del navegador y un error de tipeo cancelaba el cobro | Corregido: cartel con los 4 métodos para elegir |
+| Bajar la cantidad de un producto en la orden | Solo se podía borrar el ítem entero | Corregido: botones + y − |
+| Fotos de productos | Algunas tenían marca de agua de bancos de imágenes y una no cargaba (el sitio de origen la bloqueaba) | Corregido: fotos de Unsplash |
+| Número de pedido en la base en la nube | Saltaba de #24 a #30023 (TiDB reserva los números de a bloques) | Corregido: tabla con `AUTO_ID_CACHE = 1` |

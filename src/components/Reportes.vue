@@ -16,11 +16,11 @@
           <p v-if="errorMessage" class="error">{{ errorMessage }}</p>
 
           <div v-else class="big-number">
-            $ {{ totalDelDia }}
+            ${{ Number(totalDelDia).toLocaleString("es-UY") }}
           </div>
 
           <p class="muted">
-            Solo cuenta pedidos entregados (según tu backend).
+            Suma los pedidos entregados hoy.
           </p>
         </div>
 

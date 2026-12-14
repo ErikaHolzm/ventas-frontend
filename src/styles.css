@@ -1,20 +1,37 @@
-/* --- GLOBAL RESET POS --- */
+/* --- Base del sistema --- */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  --rojo: #c8102e;
+  --rojo-oscuro: #a00d25;
+  --texto: #111827;
+  --texto-suave: #6b7280;
+  --borde: #e5e7eb;
+  --fondo: #f5f5f4;
+}
+
+/* Antes el body tenía height: 100vh y overflow: hidden, así que en el celular la pantalla de ventas
+   no se podía desplazar: solo se veían los primeros productos y nunca el carrito.
+   Ahora la pantalla de ventas maneja su propio scroll solo en compu (Inicio.vue). */
 body {
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden; /* evita scroll externo */
-  font-family: Arial, sans-serif;
-  background: #f0f0f0;
+  min-height: 100vh;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  -webkit-font-smoothing: antialiased;
 }
 
 #app {
-  width: 100%;
-  height: 100%;
+  min-height: 100vh;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
