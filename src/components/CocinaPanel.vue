@@ -122,7 +122,7 @@ export default {
 
       try {
         const token = this.token();
-        const res = await axios.get("http://localhost:3000/api/pedidos", {
+        const res = await axios.get("/api/pedidos", {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -155,7 +155,7 @@ export default {
 
       try {
         const token = this.token();
-        const res = await axios.get(`http://localhost:3000/api/pedidos/${pedidoId}`, {
+        const res = await axios.get(`/api/pedidos/${pedidoId}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -172,7 +172,7 @@ export default {
         const token = this.token();
 
         await axios.put(
-          `http://localhost:3000/api/pedidos/${pedidoId}/estado`,
+          `/api/pedidos/${pedidoId}/estado`,
           { estado },
           { headers: { Authorization: `Bearer ${token}` } }
         );

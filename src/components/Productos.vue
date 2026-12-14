@@ -151,7 +151,7 @@ export default {
       try {
         const token = localStorage.getItem("token");
 
-        const res = await axios.get("http://localhost:3000/api/categorias", {
+        const res = await axios.get("/api/categorias", {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -170,7 +170,7 @@ export default {
         const token = localStorage.getItem("token");
 
         const res = await axios.get(
-          "http://localhost:3000/api/productos/admin/listado",
+          "/api/productos/admin/listado",
           { headers: { Authorization: `Bearer ${token}` } }
         );
 
@@ -198,7 +198,7 @@ export default {
 
         
         await axios.post(
-          "http://localhost:3000/api/productos",
+          "/api/productos",
           {
             nombre: this.nuevo.nombre,
             precio: this.nuevo.precio,
@@ -232,7 +232,7 @@ export default {
 
         
         await axios.patch(
-          `http://localhost:3000/api/productos/${id}/desactivar`,
+          `/api/productos/${id}/desactivar`,
           {},
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -252,7 +252,7 @@ export default {
         const token = localStorage.getItem("token");
 
         await axios.patch(
-          `http://localhost:3000/api/productos/${id}/activar`,
+          `/api/productos/${id}/activar`,
           {},
           { headers: { Authorization: `Bearer ${token}` } }
         );

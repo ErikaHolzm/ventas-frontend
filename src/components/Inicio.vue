@@ -187,7 +187,7 @@ export default {
 
         // 1) Crear pedido
         const creado = await axios.post(
-          "http://localhost:3000/api/pedidos",
+          "/api/pedidos",
           { items },
           { headers }
         );
@@ -199,7 +199,7 @@ export default {
 
         // 2) Cobrar pedido
         await axios.put(
-          `http://localhost:3000/api/pedidos/${pedidoId}/cobrar`,
+          `/api/pedidos/${pedidoId}/cobrar`,
           { metodo_pago },
           { headers }
         );

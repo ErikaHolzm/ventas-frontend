@@ -147,7 +147,7 @@ export default {
         }
 
         const res = await axios.get(
-          "http://localhost:3000/api/pedidos/resumen/dia",
+          "/api/pedidos/resumen/dia",
           { headers: { Authorization: `Bearer ${token}` } }
         );
 

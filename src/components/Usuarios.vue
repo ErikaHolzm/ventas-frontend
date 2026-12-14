@@ -90,7 +90,7 @@ export default {
       try {
         const token = localStorage.getItem("token");
 
-        const res = await axios.get("http://localhost:3000/api/usuarios", {
+        const res = await axios.get("/api/usuarios", {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -124,7 +124,7 @@ export default {
         const token = localStorage.getItem("token");
 
         await axios.patch(
-          `http://localhost:3000/api/usuarios/${id}/desactivar`,
+          `/api/usuarios/${id}/desactivar`,
           null,
           {
             headers: { Authorization: `Bearer ${token}` }
@@ -145,7 +145,7 @@ export default {
         const token = localStorage.getItem("token");
 
         await axios.put(
-          `http://localhost:3000/api/usuarios/${id}/rol`,
+          `/api/usuarios/${id}/rol`,
           { rol: nuevoRol },
           { headers: { Authorization: `Bearer ${token}` } }
         );

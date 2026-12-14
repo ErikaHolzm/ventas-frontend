@@ -89,7 +89,7 @@ export default {
       this.errorMessage = "";
 
       try {
-        const res = await axios.post("http://localhost:3000/api/usuarios/login", {
+        const res = await axios.post("/api/usuarios/login", {
           email: this.email,
           contrasena: this.password
         });
@@ -120,7 +120,7 @@ export default {
       this.errorMessage = "";
 
       try {
-        await axios.post("http://localhost:3000/api/usuarios", {
+        await axios.post("/api/usuarios", {
           nombre: this.nombre,
           email: this.email,
           contrasena: this.password

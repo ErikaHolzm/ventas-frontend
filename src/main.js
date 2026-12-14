@@ -3,6 +3,11 @@ import App from "./App.vue";
 import "./styles.css";
 
 import { createRouter, createWebHistory } from "vue-router";
+import axios from "axios";
+
+// Dirección del backend: en la demo sale de VITE_API_URL (Vercel); en local, el backend en el puerto 3000.
+// Así no queda escrita a mano en cada pantalla.
+axios.defaults.baseURL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 import Productos from "./components/Productos.vue";
 import Usuarios from "./components/Usuarios.vue";

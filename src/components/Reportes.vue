@@ -62,7 +62,7 @@ export default {
         const token = localStorage.getItem("token");
 
         const res = await axios.get(
-          "http://localhost:3000/api/productos/reportes/ventas-dia",
+          "/api/productos/reportes/ventas-dia",
           { headers: { Authorization: `Bearer ${token}` } }
         );
 

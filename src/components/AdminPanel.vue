@@ -303,7 +303,7 @@ export default {
         if (!token) return;
 
         const res = await axios.get(
-          "http://localhost:3000/api/pedidos/reportes/dia",
+          "/api/pedidos/reportes/dia",
           { headers: { Authorization: `Bearer ${token}` } }
         );
 
@@ -324,7 +324,7 @@ export default {
         const token = this.getTokenOrRedirect();
         if (!token) return;
 
-        const res = await axios.get("http://localhost:3000/api/categorias", {
+        const res = await axios.get("/api/categorias", {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -358,7 +358,7 @@ export default {
         if (!token) return;
 
         const res = await axios.get(
-          "http://localhost:3000/api/productos/admin/listado",
+          "/api/productos/admin/listado",
           { headers: { Authorization: `Bearer ${token}` } }
         );
 
@@ -392,7 +392,7 @@ export default {
         if (!token) return;
 
         await axios.post(
-          "http://localhost:3000/api/productos",
+          "/api/productos",
           { nombre, precio, categoria_id, imagen_url },
           { headers: { Authorization: `Bearer ${token}` } }
         );
@@ -419,8 +419,8 @@ export default {
         const activo = Number(p.activo) === 1;
 
         const endpoint = activo
-          ? `http://localhost:3000/api/productos/${id}/desactivar`
-          : `http://localhost:3000/api/productos/${id}/activar`;
+          ? `/api/productos/${id}/desactivar`
+          : `/api/productos/${id}/activar`;
 
         await axios.patch(endpoint, {}, {
           headers: { Authorization: `Bearer ${token}` }

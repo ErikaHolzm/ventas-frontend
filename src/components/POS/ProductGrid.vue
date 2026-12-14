@@ -87,7 +87,7 @@ export default {
           return;
         }
 
-        const res = await axios.get("http://localhost:3000/api/categorias", {
+        const res = await axios.get("/api/categorias", {
           headers: { Authorization: `Bearer ${token}` }
         });
 
@@ -144,7 +144,7 @@ export default {
 
         
         const res = await axios.get(
-          `http://localhost:3000/api/productos/categoria/${categoriaId}`
+          `/api/productos/categoria/${categoriaId}`
 ,
           { headers: { Authorization: `Bearer ${token}` } }
         );
